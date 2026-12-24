@@ -1,0 +1,86 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f2f2f2;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    width: 90%;
+    max-width: 600px;
+    margin: 40px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+h1 {
+    text-align: center;
+    color: #222;
+}
+
+p {
+    text-align: center;
+    color: #666;
+}
+
+#chat {
+    height: 350px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    overflow-y: auto;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    background-color: #fafafa;
+}
+
+.mensagem {
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 8px;
+    max-width: 75%;
+    overflow-wrap: anywhere;
+}
+
+.henry {
+    background-color: #e5e5e5;
+    text-align: left;
+    margin-right: auto;
+}
+
+.usuario {
+    background-color: #d1e7ff;
+    text-align: right;
+    margin-left: auto;
+}
+
+.entrada {
+    display: flex;
+    gap: 8px;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #4285f4;
+}
+
+button {
+    padding: 10px 15px;
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    background-color: #4285f4;
+    color: white;
+}
+
+button:hover {
+    background-color: #2868c7;
+}
