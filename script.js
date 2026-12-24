@@ -1,17 +1,21 @@
 "use strict";
 
 // ==========================================
-// HENRYAI 4.2 - APRENDIZADO POR CATEGORIAS
+// HENRYAI 4.2 - VERSÃO REVISADA
+// APRENDIZADO POR CATEGORIAS
 // ==========================================
+
 
 // 1. ELEMENTOS DA INTERFACE
 
 const campo = document.getElementById("mensagem");
 const chat = document.getElementById("chat");
+const botao = document.getElementById("enviar");
 
 if (!campo || !chat) {
     throw new Error("Elementos do chat não encontrados.");
 }
+
 
 // 2. CHAVES DE ARMAZENAMENTO
 
@@ -20,6 +24,7 @@ const CHAVE_MEMORIA = "henryai_memoria";
 const CHAVE_CONTEXTO = "henryai_contexto";
 const CHAVE_PERSONALIDADE = "henryai_personalidade";
 const CHAVE_CATEGORIAS = "henryai_categorias";
+
 
 // 3. ESTADO
 
@@ -31,6 +36,7 @@ let personalidade =
 let ultimoAssunto = null;
 let perguntaPendente = null;
 let fraseParaCategorizar = null;
+
 
 // 4. PERSONALIDADES
 
@@ -48,16 +54,19 @@ function alterarPersonalidade(texto) {
         mensagem.includes("seja mais engracada")
     ) {
         personalidade = "engracada";
+
     } else if (
         mensagem.includes("modo formal") ||
         mensagem.includes("seja mais formal")
     ) {
         personalidade = "formal";
+
     } else if (
         mensagem.includes("modo normal") ||
         mensagem.includes("personalidade normal")
     ) {
         personalidade = "normal";
+
     } else {
         return null;
     }
@@ -87,6 +96,7 @@ function aplicarPersonalidade(resposta) {
     return resposta;
 }
 
+
 // 5. RESPOSTAS INICIAIS
 
 const respostasIniciais = {
@@ -99,17 +109,18 @@ const respostasIniciais = {
     "quem me criou": "Fui criada por Henry!",
     "quem te criou": "Fui criada por Henry!",
     "tchau": "Até mais! Foi bom conversar com você.",
-    "obrigado": "Por nada! Estou aqui para ajudar.",
+    "obrigado": "Por nada! Estou aqui para ajudar!",
     "bom dia": "Bom dia! Como posso ajudar?",
     "boa noite": "Boa noite! Como posso ajudar.",
     "voce e uma inteligencia artificial":
         "Sim! Sou a HenryAI, uma inteligência artificial em desenvolvimento."
 };
 
+
 // 6. NORMALIZAÇÃO
 
 function processarMensagem(texto) {
-    return texto
+    return String(texto)
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
@@ -117,6 +128,7 @@ function processarMensagem(texto) {
         .trim()
         .replace(/\s+/g, " ");
 }
+
 
 // 7. MEMÓRIA DE RESPOSTAS
 
@@ -126,22 +138,33 @@ function carregarMemoria() {
             localStorage.getItem(CHAVE_MEMORIA) || "{}"
         );
 
-        return memoria &&
+        if (
+            memoria &&
             typeof memoria === "object" &&
             !Array.isArray(memoria)
-            ? memoria
-            : {};
+        ) {
+            return memoria;
+        }
+
+        return {};
+
     } catch (erro) {
+        console.warn("Erro ao carregar memória:", erro);
         return {};
     }
 }
 
 function salvarMemoria() {
-    localStorage.setItem(
-        CHAVE_MEMORIA,
-        JSON.stringify(respostasAprendidas)
-    );
+    try {
+        localStorage.setItem(
+            CHAVE_MEMORIA,
+            JSON.stringify(respostasAprendidas)
+        );
+    } catch (erro) {
+        console.error("Erro ao salvar memória:", erro);
+    }
 }
+
 
 // 8. CATEGORIAS
 
@@ -188,7 +211,8 @@ const intencoes = {
     }
 };
 
-// Carregar frases que foram ensinadas
+
+// 9. CARREGAR E SALVAR CATEGORIAS
 
 function carregarCategorias() {
     try {
@@ -197,72 +221,99 @@ function carregarCategorias() {
         );
 
         if (
-            dados &&
-            typeof dados === "object" &&
-            !Array.isArray(dados)
+            !dados ||
+            typeof dados !== "object" ||
+            Array.isArray(dados)
         ) {
-            for (const categoria in intencoes) {
-                if (Array.isArray(dados[categoria])) {
-                    dados[categoria].forEach(function(frase) {
-                        if (
-                            typeof frase === "string" &&
-                            !intencoes[categoria].frases.includes(frase)
-                        ) {
-                            intencoes[categoria].frases.push(frase);
-                        }
-                    });
-                }
+            return;
+        }
+
+        for (const categoria in intencoes) {
+            if (Array.isArray(dados[categoria])) {
+                dados[categoria].forEach(function(frase) {
+                    const normalizada =
+                        processarMensagem(frase);
+
+                    if (
+                        normalizada &&
+                        !intencoes[categoria].frases.includes(normalizada)
+                    ) {
+                        intencoes[categoria].frases.push(normalizada);
+                    }
+                });
             }
         }
+
     } catch (erro) {
-        console.warn("Não foi possível carregar as categorias.");
+        console.warn("Erro ao carregar categorias:", erro);
     }
 }
 
 function salvarCategorias() {
-    const dados = {};
+    try {
+        const dados = {};
 
-    for (const categoria in intencoes) {
-        dados[categoria] = intencoes[categoria].frases;
+        for (const categoria in intencoes) {
+            dados[categoria] = intencoes[categoria].frases;
+        }
+
+        localStorage.setItem(
+            CHAVE_CATEGORIAS,
+            JSON.stringify(dados)
+        );
+
+    } catch (erro) {
+        console.error("Erro ao salvar categorias:", erro);
     }
-
-    localStorage.setItem(
-        CHAVE_CATEGORIAS,
-        JSON.stringify(dados)
-    );
 }
 
-// 9. CONTEXTO
+
+// 10. CONTEXTO
 
 function carregarContexto() {
     try {
         const contexto = JSON.parse(
-            localStorage.getItem(CHAVE_CONTEXTO)
+            localStorage.getItem(CHAVE_CONTEXTO) || "{}"
         );
 
-        if (contexto && typeof contexto === "object") {
+        if (
+            contexto &&
+            typeof contexto === "object" &&
+            !Array.isArray(contexto)
+        ) {
             ultimoAssunto = contexto.ultimoAssunto || null;
-            perguntaPendente = contexto.perguntaPendente || null;
+
+            perguntaPendente =
+                contexto.perguntaPendente || null;
+
             fraseParaCategorizar =
                 contexto.fraseParaCategorizar || null;
         }
+
     } catch (erro) {
+        console.warn("Erro ao carregar contexto:", erro);
         localStorage.removeItem(CHAVE_CONTEXTO);
     }
 }
 
 function salvarContexto() {
-    localStorage.setItem(
-        CHAVE_CONTEXTO,
-        JSON.stringify({
-            ultimoAssunto: ultimoAssunto,
-            perguntaPendente: perguntaPendente,
-            fraseParaCategorizar: fraseParaCategorizar
-        })
-    );
+    try {
+        localStorage.setItem(
+            CHAVE_CONTEXTO,
+            JSON.stringify({
+                ultimoAssunto: ultimoAssunto,
+                perguntaPendente: perguntaPendente,
+                fraseParaCategorizar: fraseParaCategorizar
+            })
+        );
+
+    } catch (erro) {
+        console.error("Erro ao salvar contexto:", erro);
+    }
 }
 
-// 10. EXTRAIR PALAVRAS IMPORTANTES
+
+// 11. EXTRAIR PALAVRAS IMPORTANTES
 
 function extrairPalavras(texto) {
     const ignoradas = [
@@ -287,7 +338,8 @@ function extrairPalavras(texto) {
     ];
 }
 
-// 11. CALCULAR SIMILARIDADE
+
+// 12. CALCULAR SIMILARIDADE
 
 function calcularSemelhanca(frase1, frase2) {
     const palavras1 = extrairPalavras(frase1);
@@ -316,12 +368,13 @@ function calcularSemelhanca(frase1, frase2) {
     return iguais / total;
 }
 
-// 12. RECONHECER CATEGORIAS
+
+// 13. RECONHECER CATEGORIAS
 
 function reconhecerIntencao(pergunta) {
     const normalizada = processarMensagem(pergunta);
 
-    // Primeiro, procurar correspondência exata
+    // Correspondência exata
 
     for (const nome in intencoes) {
         const frases = intencoes[nome].frases;
@@ -331,17 +384,16 @@ function reconhecerIntencao(pergunta) {
         }
     }
 
-    // Depois, procurar semelhanças entre frases maiores
+    // Correspondência por semelhança
 
     let melhorIntencao = null;
     let maiorPontuacao = 0;
 
+    const palavrasPergunta = extrairPalavras(normalizada);
+
     for (const nome in intencoes) {
         for (const frase of intencoes[nome].frases) {
-            const palavrasPergunta = extrairPalavras(normalizada);
             const palavrasFrase = extrairPalavras(frase);
-
-            // Evita correspondências acidentais de uma palavra
 
             if (
                 palavrasPergunta.length < 2 ||
@@ -369,23 +421,24 @@ function reconhecerIntencao(pergunta) {
     return null;
 }
 
-// 13. GERAR RESPOSTAS
+
+// 14. GERAR RESPOSTAS
 
 function gerarResposta(texto) {
     const pergunta = processarMensagem(texto);
-
-    // Respostas exatas têm prioridade
 
     const banco = {
         ...respostasIniciais,
         ...respostasAprendidas
     };
 
-    if (banco[pergunta]) {
+    // Respostas exatas
+
+    if (Object.prototype.hasOwnProperty.call(banco, pergunta)) {
         return banco[pergunta];
     }
 
-    // Procurar uma categoria
+    // Categorias
 
     const intencao = reconhecerIntencao(pergunta);
 
@@ -393,7 +446,7 @@ function gerarResposta(texto) {
         return intencoes[intencao].resposta;
     }
 
-    // Procurar semelhança no banco de respostas
+    // Semelhança com respostas conhecidas
 
     let melhorResposta = null;
     let maiorPontuacao = 0;
@@ -417,7 +470,8 @@ function gerarResposta(texto) {
     return null;
 }
 
-// 14. ENSINAR UMA CATEGORIA
+
+// 15. ENSINAR UMA CATEGORIA
 
 function ensinarCategoria(categoria) {
     const nome = processarMensagem(categoria);
@@ -439,12 +493,14 @@ function ensinarCategoria(categoria) {
     salvarCategorias();
 
     fraseParaCategorizar = null;
+
     salvarContexto();
 
     return true;
 }
 
-// 15. CONTEXTO DA CONVERSA
+
+// 16. CONTEXTO DA CONVERSA
 
 function mensagemDeContexto(texto) {
     const palavras = [
@@ -458,6 +514,10 @@ function mensagemDeContexto(texto) {
 }
 
 function resolverContexto(texto) {
+    if (!ultimoAssunto) {
+        return texto;
+    }
+
     const substituicoes = {
         "dela": "de " + ultimoAssunto,
         "dele": "de " + ultimoAssunto,
@@ -478,12 +538,46 @@ function resolverContexto(texto) {
     );
 }
 
-// 16. PROCESSAR CONVERSA
+
+// 17. CANCELAR APRENDIZADO
+
+function cancelarAprendizado() {
+    const haviaAprendizado =
+        fraseParaCategorizar !== null ||
+        perguntaPendente !== null;
+
+    fraseParaCategorizar = null;
+    perguntaPendente = null;
+
+    salvarContexto();
+
+    return haviaAprendizado;
+}
+
+
+// 18. PROCESSAR CONVERSA
 
 function processarConversa(texto) {
     let pergunta = processarMensagem(texto);
 
-    // Alterar personalidade
+    // CANCELAR APRENDIZADO
+
+    const comandosCancelar = [
+        "cancelar",
+        "cancela",
+        "desistir",
+        "sair"
+    ];
+
+    if (comandosCancelar.includes(pergunta)) {
+        if (cancelarAprendizado()) {
+            return "Aprendizado cancelado! Podemos conversar normalmente.";
+        }
+
+        return "Não há nenhum aprendizado pendente.";
+    }
+
+    // ALTERAR PERSONALIDADE
 
     const mudanca = alterarPersonalidade(texto);
 
@@ -492,23 +586,46 @@ function processarConversa(texto) {
         return mudanca;
     }
 
-    // Se HenryAI estiver esperando uma categoria
+    // VERIFICAR APRENDIZADO POR CATEGORIAS
 
     if (fraseParaCategorizar !== null) {
+
+        // Tentar ensinar uma categoria
+
         if (ensinarCategoria(pergunta)) {
             return "Aprendi uma nova frase na categoria " +
-                pergunta + "! Agora vou associá-la à resposta dessa categoria.";
+                pergunta +
+                "! Agora vou associá-la à resposta dessa categoria.";
         }
+
+        // Verificar se a mensagem é conhecida
+
+        const respostaConhecida = gerarResposta(pergunta);
+
+        if (respostaConhecida !== null) {
+
+            // A mensagem conhecida encerra
+            // o aprendizado anterior.
+
+            fraseParaCategorizar = null;
+
+            salvarContexto();
+
+            return aplicarPersonalidade(respostaConhecida);
+        }
+
+        // Continuar esperando uma categoria
 
         const categoriasDisponiveis =
             Object.keys(intencoes).join(", ");
 
-        return "Não reconheci essa categoria. Escolha uma destas: " +
+        return "Ainda estou esperando uma categoria para a frase anterior.\n\n" +
+            "Categorias disponíveis: " +
             categoriasDisponiveis +
-            ". A frase continua aguardando.";
+            "\n\nDigite CANCELAR para abandonar o aprendizado.";
     }
 
-    // Compatibilidade com perguntas pendentes da versão 4.1
+    // COMPATIBILIDADE COM A VERSÃO 4.1
 
     if (perguntaPendente !== null) {
         respostasAprendidas[perguntaPendente] = texto;
@@ -516,12 +633,13 @@ function processarConversa(texto) {
         salvarMemoria();
 
         perguntaPendente = null;
+
         salvarContexto();
 
         return "Aprendi! Salvei essa resposta na minha memória.";
     }
 
-    // Resolver referências
+    // RESOLVER REFERÊNCIAS DO CONTEXTO
 
     if (
         ultimoAssunto !== null &&
@@ -530,11 +648,12 @@ function processarConversa(texto) {
         pergunta = resolverContexto(pergunta);
     }
 
-    // Procurar resposta
+    // PROCURAR RESPOSTA
 
     const resposta = gerarResposta(pergunta);
 
     if (resposta !== null) {
+
         if (
             !["ola", "oi", "obrigado", "tchau"].includes(pergunta)
         ) {
@@ -546,9 +665,10 @@ function processarConversa(texto) {
         return aplicarPersonalidade(resposta);
     }
 
-    // Pergunta desconhecida: iniciar aprendizado por categoria
+    // PERGUNTA DESCONHECIDA
 
     fraseParaCategorizar = pergunta;
+
     salvarContexto();
 
     const categoriasDisponiveis =
@@ -557,11 +677,13 @@ function processarConversa(texto) {
     return aplicarPersonalidade(
         "Ainda não conheço essa frase. Em qual categoria ela se encaixa?\n\n" +
         categoriasDisponiveis +
-        "\n\nEscolha uma categoria para me ensinar!"
+        "\n\nEscolha uma categoria para me ensinar!\n" +
+        "Digite CANCELAR para sair do aprendizado."
     );
 }
 
-// 17. HISTÓRICO
+
+// 19. HISTÓRICO
 
 function criarMensagem(texto, tipo) {
     const mensagem = document.createElement("div");
@@ -570,27 +692,33 @@ function criarMensagem(texto, tipo) {
     mensagem.textContent = texto;
 
     chat.appendChild(mensagem);
+
     chat.scrollTop = chat.scrollHeight;
 }
 
 function salvarHistorico() {
-    const mensagens = [];
+    try {
+        const mensagens = [];
 
-    chat.querySelectorAll(
-        ".mensagem.usuario, .mensagem.henry"
-    ).forEach(function(elemento) {
-        mensagens.push({
-            texto: elemento.textContent,
-            tipo: elemento.classList.contains("usuario")
-                ? "usuario"
-                : "henry"
+        chat.querySelectorAll(
+            ".mensagem.usuario, .mensagem.henry"
+        ).forEach(function(elemento) {
+            mensagens.push({
+                texto: elemento.textContent,
+                tipo: elemento.classList.contains("usuario")
+                    ? "usuario"
+                    : "henry"
+            });
         });
-    });
 
-    localStorage.setItem(
-        CHAVE_HISTORICO,
-        JSON.stringify(mensagens)
-    );
+        localStorage.setItem(
+            CHAVE_HISTORICO,
+            JSON.stringify(mensagens)
+        );
+
+    } catch (erro) {
+        console.error("Erro ao salvar histórico:", erro);
+    }
 }
 
 function carregarHistorico() {
@@ -618,12 +746,15 @@ function carregarHistorico() {
                 );
             }
         });
+
     } catch (erro) {
+        console.warn("Histórico inválido:", erro);
         localStorage.removeItem(CHAVE_HISTORICO);
     }
 }
 
-// 18. ENVIAR MENSAGEM
+
+// 20. ENVIAR MENSAGEM
 
 function enviarMensagem() {
     const texto = campo.value.trim();
@@ -642,28 +773,49 @@ function enviarMensagem() {
     digitando.textContent = "HenryAI está digitando...";
 
     chat.appendChild(digitando);
+
     chat.scrollTop = chat.scrollHeight;
 
     setTimeout(function() {
         digitando.remove();
 
-        const resposta = processarConversa(texto);
+        try {
+            const resposta = processarConversa(texto);
 
-        criarMensagem(resposta, "henry");
+            criarMensagem(resposta, "henry");
 
-        salvarHistorico();
+            salvarHistorico();
+
+        } catch (erro) {
+            console.error("Erro ao processar mensagem:", erro);
+
+            criarMensagem(
+                "Ocorreu um erro ao processar sua mensagem.",
+                "henry"
+            );
+
+            salvarHistorico();
+        }
+
     }, 700);
 }
 
-// 19. TECLA ENTER
+
+// 21. EVENTOS
 
 campo.addEventListener("keydown", function(event) {
     if (event.key === "Enter") {
+        event.preventDefault();
         enviarMensagem();
     }
 });
 
-// 20. INICIALIZAÇÃO
+if (botao) {
+    botao.addEventListener("click", enviarMensagem);
+}
+
+
+// 22. INICIALIZAÇÃO
 
 carregarCategorias();
 carregarHistorico();
