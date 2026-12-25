@@ -813,9 +813,59 @@ campo.addEventListener("keydown", function(event) {
 if (botao) {
     botao.addEventListener("click", enviarMensagem);
 }
+// 22. MATEMÁTICA
+function interpretarMatematica(pergunta) {
+    // 1. Extrair os números
+    let numeros = pergunta.match(/\d+/g);
 
+    // 2. Verificar se existem pelo menos dois números
+    if (!numeros || numeros.length < 2) {
+        return "Não consegui identificar os números.";
+    }
 
-// 22. INICIALIZAÇÃO
+    // 3. Converter os textos em números
+    let primeiroNumero = Number(numeros[0]);
+    let segundoNumero = Number(numeros[1]);
+
+    // 4. Preparar o resultado
+    let resultado;
+    let resultadoValido = true;
+
+    // 5. Identificar a operação
+    if (pergunta.includes("mais")) {
+        resultado = primeiroNumero + segundoNumero;
+
+    } else if (pergunta.includes("menos")) {
+        resultado = primeiroNumero - segundoNumero;
+
+    } else if (
+        pergunta.includes("multiplicado") ||
+        pergunta.includes("vezes")
+    ) {
+        resultado = primeiroNumero * segundoNumero;
+
+    } else if (
+        pergunta.includes("dividido") ||
+        pergunta.includes("dividir")
+    ) {
+        if (segundoNumero === 0) {
+            resultadoValido = false;
+            return "Não é possível dividir por zero!";
+        }
+
+        resultado = primeiroNumero / segundoNumero;
+
+    } else {
+        return "Ainda não conheço essa operação matemática.";
+    }
+
+    // 6. Verificar se o resultado é válido
+    if (resultadoValido) {
+        return `O resultado é ${resultado}!`;
+    }
+}
+
+// 23. INICIALIZAÇÃO
 
 carregarCategorias();
 carregarHistorico();
