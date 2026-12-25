@@ -638,7 +638,13 @@ function processarConversa(texto) {
 
         return "Aprendi! Salvei essa resposta na minha memória.";
     }
+    // INTERPRETAR MATEMÁTICA
 
+const respostaMatematica = interpretarMatematica(pergunta);
+
+if (respostaMatematica !== null) {
+    return aplicarPersonalidade(respostaMatematica);
+}
     // RESOLVER REFERÊNCIAS DO CONTEXTO
 
     if (
@@ -815,54 +821,65 @@ if (botao) {
 }
 // 22. MATEMÁTICA
 function interpretarMatematica(pergunta) {
-    // 1. Extrair os números
-    let numeros = pergunta.match(/\d+/g);
 
-    // 2. Verificar se existem pelo menos dois números
-    if (!numeros || numeros.length < 2) {
-        return "Não consegui identificar os números.";
+    // 1. Identificar a operação
+
+    const operacoes = [
+        "mais",
+        "menos",
+        "vezes",
+        "multiplicado",
+        "dividido",
+        "dividir"
+    ];
+
+    const temOperacao = operacoes.some(function(operacao) {
+        return pergunta.includes(operacao);
+    });
+
+    if (!temOperacao) {
+        return null;
     }
 
-    // 3. Converter os textos em números
+    // 2. Extrair os números
+
+    let numeros = pergunta.match(/\d+/g);
+
+    if (!numeros || numeros.length < 2) {
+        return "Preciso de dois números para calcular!";
+    }
+
+    // 3. Converter os valores
+
     let primeiroNumero = Number(numeros[0]);
     let segundoNumero = Number(numeros[1]);
 
-    // 4. Preparar o resultado
-    let resultado;
-    let resultadoValido = true;
+    // 4. Calcular
 
-    // 5. Identificar a operação
     if (pergunta.includes("mais")) {
-        resultado = primeiroNumero + segundoNumero;
+        return `O resultado é ${primeiroNumero + segundoNumero}!`;
 
     } else if (pergunta.includes("menos")) {
-        resultado = primeiroNumero - segundoNumero;
+        return `O resultado é ${primeiroNumero - segundoNumero}!`;
 
     } else if (
-        pergunta.includes("multiplicado") ||
-        pergunta.includes("vezes")
+        pergunta.includes("vezes") ||
+        pergunta.includes("multiplicado")
     ) {
-        resultado = primeiroNumero * segundoNumero;
+        return `O resultado é ${primeiroNumero * segundoNumero}!`;
 
     } else if (
         pergunta.includes("dividido") ||
         pergunta.includes("dividir")
     ) {
         if (segundoNumero === 0) {
-            resultadoValido = false;
             return "Não é possível dividir por zero!";
         }
 
-        resultado = primeiroNumero / segundoNumero;
-
-    } else {
-        return "Ainda não conheço essa operação matemática.";
+        return `O resultado é ${primeiroNumero / segundoNumero}!`;
     }
 
-    // 6. Verificar se o resultado é válido
-    if (resultadoValido) {
-        return `O resultado é ${resultado}!`;
-    }
+    return null;
 }
 
 // 23. INICIALIZAÇÃO
