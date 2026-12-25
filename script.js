@@ -830,7 +830,8 @@ function interpretarMatematica(pergunta) {
         "vezes",
         "multiplicado",
         "dividido",
-        "dividir"
+        "dividir",
+        "elevado"
     ];
 
     const temOperacao = operacoes.some(function(operacao) {
@@ -854,36 +855,38 @@ function interpretarMatematica(pergunta) {
     let primeiroNumero = Number(numeros[0]);
     let segundoNumero = Number(numeros[1]);
 
-    // 4. Calcular
+// 4. CALCULAR
 
-    if (pergunta.includes("mais")) {
-        return `O resultado é ${primeiroNumero + segundoNumero}!`;
+if (pergunta.includes("mais")) {
+    return `O resultado é ${primeiroNumero + segundoNumero}!`;
 
-    } else if (pergunta.includes("menos")) {
-        return `O resultado é ${primeiroNumero - segundoNumero}!`;
+} else if (pergunta.includes("menos")) {
+    return `O resultado é ${primeiroNumero - segundoNumero}!`;
 
-    } else if (
-        pergunta.includes("vezes") ||
-        pergunta.includes("multiplicado")
-    ) {
-        return `O resultado é ${primeiroNumero * segundoNumero}!`;
+} else if (
+    pergunta.includes("vezes") ||
+    pergunta.includes("multiplicado")
+) {
+    return `O resultado é ${primeiroNumero * segundoNumero}!`;
 
-    } else if (
-        pergunta.includes("dividido") ||
-        pergunta.includes("dividir")
-    ) {
-        if (segundoNumero === 0) {
-            return "Não é possível dividir por zero!";
-        }
-
-        return `O resultado é ${primeiroNumero / segundoNumero}!`;
+} else if (
+    pergunta.includes("dividido") ||
+    pergunta.includes("dividir")
+) {
+    if (segundoNumero === 0) {
+        return "Não é possível dividir por zero!";
     }
 
-    return null;
+    return `O resultado é ${primeiroNumero / segundoNumero}!`;
+
+} else if (pergunta.includes("elevado")) {
+    return `O resultado é ${primeiroNumero ** segundoNumero}!`;
 }
+
+return null;
 
 // 23. INICIALIZAÇÃO
 
 carregarCategorias();
 carregarHistorico();
-carregarContexto();
+carregarContexto();}
